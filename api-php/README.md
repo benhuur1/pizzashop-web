@@ -52,6 +52,10 @@ Envie o conteúdo da pasta `dist/` para `public_html/` (a raiz do site). Como fr
 
 Pronto: acesse o site e faça login com `admin@finotempero.com` (dados de demonstração). Para zerar os dados, basta apagar as tabelas no phpMyAdmin — elas são recriadas no próximo acesso.
 
+## Desenvolvimento com Docker (MySQL incluso)
+
+Na raiz do projeto, `docker compose up` já sobe esta API com MySQL, phpMyAdmin e o frontend — veja o [README principal](../README.md#como-rodar-com-docker-jeito-mais-simples). Neste modo a configuração vem de variáveis de ambiente (`DB_DSN`, `DB_USER`, `DB_PASS`, `FRONT_URL`, `AUTH_SECRET`, `COOKIE_SECURE`), que têm precedência sobre o `config.php`.
+
 ## Desenvolvimento local (sem MySQL)
 
 ```sh

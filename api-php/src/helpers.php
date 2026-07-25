@@ -45,6 +45,11 @@ function load_config(): array
         }
     }
 
+    $cookieSecure = getenv('COOKIE_SECURE');
+    if ($cookieSecure !== false && $cookieSecure !== '') {
+        $config['cookie_secure'] = filter_var($cookieSecure, FILTER_VALIDATE_BOOLEAN);
+    }
+
     return $config;
 }
 

@@ -1,0 +1,10 @@
+.git
+.github
+node_modules
+dist
+docs
+api/node_modules
+api/data
+api-php/config.php
+api-php/data
+*.log

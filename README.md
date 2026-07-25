@@ -30,7 +30,44 @@ Os dois backends implementam a mesma API (autenticação por magic link com cook
 | --- | --- | --- |
 | ![Cardápio](docs/cardapio.png) | ![Novo pedido](docs/novo-pedido.png) | ![Pedidos](docs/pedidos.png) |
 
-## Como rodar
+## Como rodar com Docker (jeito mais simples)
+
+Pré-requisito: **Docker Desktop** (Windows/Mac) ou Docker Engine (Linux). Não precisa instalar Node, PHP nem MySQL.
+
+```sh
+git clone https://github.com/benhuur1/pizzashop-web.git
+cd pizzashop-web
+docker compose up
+```
+
+Na primeira vez leva alguns minutos (baixa as imagens e instala as dependências). Quando aparecer `Local: http://localhost:5173/`, acesse:
+
+| Serviço | Endereço |
+| --- | --- |
+| Aplicação | http://localhost:5173 |
+| API (PHP) | http://localhost:3333 |
+| phpMyAdmin | http://localhost:8081 (usuário `root`, senha `root`) |
+
+Faça login com `admin@finotempero.com` e clique em **Entrar** no aviso que aparece. O banco MySQL, as tabelas e os dados de demonstração são criados automaticamente.
+
+Esse modo tem **hot reload**: editar arquivos em `src/` ou `api-php/` reflete na hora, sem reiniciar nada.
+
+```sh
+docker compose down     # para tudo
+docker compose down -v  # para tudo e apaga o banco (recomeça do zero)
+```
+
+### Modo produção (tudo numa porta só)
+
+Compila o frontend e serve tudo pelo mesmo Apache — o mesmo arranjo do deploy em hospedagem compartilhada, útil para testar antes de publicar:
+
+```sh
+docker compose -f docker-compose.prod.yml up --build
+```
+
+Acesse http://localhost:8080. Configurações (`FRONT_URL`, `AUTH_SECRET`, `COOKIE_SECURE`, `APP_PORT`) podem ser ajustadas por variáveis de ambiente ou num arquivo `.env` na raiz.
+
+## Como rodar sem Docker
 
 Pré-requisito: **Node.js 22+** (o backend usa o SQLite embutido do Node).
 
@@ -105,6 +142,7 @@ Todas as rotas (exceto autenticação) exigem o cookie de sessão e são escopad
 
 | Comando | Descrição |
 | --- | --- |
+| `docker compose up` | Sobe tudo (MySQL + API PHP + frontend) com hot reload |
 | `pnpm dev` | Frontend em modo desenvolvimento |
 | `pnpm dev:api` | Backend em modo desenvolvimento (atalho para `api/`) |
 | `pnpm build` | Typecheck + build de produção do frontend |

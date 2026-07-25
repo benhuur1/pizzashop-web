@@ -9,5 +9,5 @@
   Require all denied
 </FilesMatch>
 <IfModule mod_alias.c>
-  RedirectMatch 403 ^/src/
+  RedirectMatch 403 (^|/)src/
 </IfModule>

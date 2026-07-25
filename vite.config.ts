@@ -11,4 +11,10 @@ export default defineConfig({
       '@': path.resolve(__dirname, './src'),
     },
   },
+  server: {
+    // Dentro do Docker o watch por eventos não enxerga mudanças no bind mount,
+    // então o container liga o polling via VITE_USE_POLLING=true.
+    watch:
+      process.env.VITE_USE_POLLING === 'true' ? { usePolling: true } : undefined,
+  },
 })

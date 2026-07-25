@@ -1,0 +1,54 @@
+# Modo produção: frontend compilado e API servidos pelo MESMO Apache, numa
+# única porta — o mesmo arranjo do deploy em hospedagem compartilhada.
+#
+#   docker compose -f docker-compose.prod.yml up --build
+#
+# Aplicação: http://localhost:8080   (login: admin@finotempero.com)
+#
+# Em um servidor de verdade: coloque um proxy com HTTPS na frente, ajuste
+# FRONT_URL para o domínio real, defina AUTH_SECRET e COOKIE_SECURE=true.
+
+name: pizzashop-prod
+
+services:
+  db:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root}
+      MYSQL_DATABASE: pizzashop
+      MYSQL_USER: pizzashop
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-pizzashop}
+    volumes:
+      - db-data:/var/lib/mysql
+    healthcheck:
+      test:
+        [
+          'CMD-SHELL',
+          'mysqladmin ping -h 127.0.0.1 -uroot -p"$$MYSQL_ROOT_PASSWORD" --silent',
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+    restart: unless-stopped
+
+  app:
+    build:
+      context: .
+      dockerfile: docker/app.Dockerfile
+    environment:
+      DB_DSN: 'mysql:host=db;dbname=pizzashop;charset=utf8mb4'
+      DB_USER: pizzashop
+      DB_PASS: ${MYSQL_PASSWORD:-pizzashop}
+      FRONT_URL: ${FRONT_URL:-http://localhost:8080}
+      AUTH_SECRET: ${AUTH_SECRET:-troque-esta-chave-em-producao}
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+    ports:
+      - '${APP_PORT:-8080}:80'
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  db-data:
