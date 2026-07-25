@@ -9,6 +9,10 @@ import { cancelOrder } from '../../../api/cancel-order'
 import { deliverOrder } from '../../../api/deliver-order'
 import { dispatchOrder } from '../../../api/dispatch-order'
 import { GetOrdersResponse } from '../../../api/get-orders'
+import {
+  OrderChannel,
+  OrderChannelBadge,
+} from '../../../components/order-channel'
 import { OrderStatus } from '../../../components/order-status'
 import { Button } from '../../../components/ui/button'
 import { Dialog, DialogTrigger } from '../../../components/ui/dialog'
@@ -20,6 +24,7 @@ interface OrderTableRowProps {
     orderId: string
     createdAt: string
     status: OrderStatus
+    channel: OrderChannel
     customerName: string
     total: number
   }
@@ -107,6 +112,9 @@ export function OrderTableRow({ order }: OrderTableRowProps) {
       </TableCell>
       <TableCell>
         <OrderStatus status={order.status} />
+      </TableCell>
+      <TableCell>
+        <OrderChannelBadge channel={order.channel} />
       </TableCell>
       <TableCell className="font-medium">{order.customerName}</TableCell>
       <TableCell className="font-medium">

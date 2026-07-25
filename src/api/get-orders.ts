@@ -1,10 +1,13 @@
 import { api } from '../lib/axios'
 
+import type { OrderChannel } from '../components/order-channel'
+
 export interface GetOrdersQuery {
   pageIndex?: number | null
   orderId?: string | null
   customerName?: string | null
   status?: string | null
+  channel?: string | null
 }
 
 export interface GetOrdersResponse {
@@ -12,6 +15,7 @@ export interface GetOrdersResponse {
     orderId: string
     createdAt: string
     status: 'pending' | 'canceled' | 'processing' | 'delivering' | 'delivered'
+    channel: OrderChannel
     customerName: string
     total: number
   }[]
@@ -27,6 +31,7 @@ export async function getOrders({
   orderId,
   customerName,
   status,
+  channel,
 }: GetOrdersQuery) {
   const response = await api.get<GetOrdersResponse>('/orders', {
     params: {
@@ -34,6 +39,7 @@ export async function getOrders({
       orderId,
       customerName,
       status,
+      channel,
     },
   })
 

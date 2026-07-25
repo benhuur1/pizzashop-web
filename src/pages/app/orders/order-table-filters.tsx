@@ -18,6 +18,7 @@ const orderFiltersSchema = z.object({
   orderId: z.string().optional(),
   customerName: z.string().optional(),
   status: z.string().optional(),
+  channel: z.string().optional(),
 })
 
 type OrderFiltersSchema = z.infer<typeof orderFiltersSchema>
@@ -28,6 +29,7 @@ export function OrderTableFilters() {
   const orderId = searchParams.get('orderId')
   const customerName = searchParams.get('customerName')
   const status = searchParams.get('status')
+  const channel = searchParams.get('channel')
 
   const { register, handleSubmit, control, reset } =
     useForm<OrderFiltersSchema>({
@@ -36,10 +38,16 @@ export function OrderTableFilters() {
         orderId: orderId ?? '',
         customerName: customerName ?? '',
         status: status ?? 'all',
+        channel: channel ?? 'all',
       },
     })
 
-  function handleFilter({ orderId, customerName, status }: OrderFiltersSchema) {
+  function handleFilter({
+    orderId,
+    customerName,
+    status,
+    channel,
+  }: OrderFiltersSchema) {
     setSearchParams((state) => {
       if (orderId) {
         state.set('orderId', orderId)
@@ -59,6 +67,12 @@ export function OrderTableFilters() {
         state.delete('status')
       }
 
+      if (channel) {
+        state.set('channel', channel)
+      } else {
+        state.delete('channel')
+      }
+
       state.set('page', '1')
 
       return state
@@ -70,6 +84,7 @@ export function OrderTableFilters() {
       state.delete('orderId')
       state.delete('customerName')
       state.delete('status')
+      state.delete('channel')
       state.set('page', '1')
 
       return state
@@ -79,6 +94,7 @@ export function OrderTableFilters() {
       orderId: '',
       customerName: '',
       status: 'all',
+      channel: 'all',
     })
   }
 
@@ -120,6 +136,33 @@ export function OrderTableFilters() {
                 <SelectItem value="processing">Em preparo</SelectItem>
                 <SelectItem value="delivering">Em entrega</SelectItem>
                 <SelectItem value="delivered">Entregue</SelectItem>
+              </SelectContent>
+            </Select>
+          )
+        }}
+      ></Controller>
+
+      <Controller
+        name="channel"
+        control={control}
+        render={({ field: { name, onChange, value, disabled } }) => {
+          return (
+            <Select
+              defaultValue="all"
+              name={name}
+              onValueChange={onChange}
+              value={value}
+              disabled={disabled}
+            >
+              <SelectTrigger className="h-8 w-[160px]">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">Todos canais</SelectItem>
+                <SelectItem value="balcao">Balcão</SelectItem>
+                <SelectItem value="whatsapp">WhatsApp</SelectItem>
+                <SelectItem value="ifood">iFood</SelectItem>
+                <SelectItem value="99food">99Food</SelectItem>
               </SelectContent>
             </Select>
           )

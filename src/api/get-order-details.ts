@@ -1,5 +1,7 @@
 import { api } from '../lib/axios'
 
+import type { OrderChannel } from '../components/order-channel'
+
 export interface GetOrderDetailsParams {
   orderId: string
 }
@@ -8,6 +10,7 @@ export interface GetOrderDetailsResponse {
   id: string
   createdAt: string
   status: 'pending' | 'canceled' | 'processing' | 'delivering' | 'delivered'
+  channel: OrderChannel
   totalInCents: number
   customer: {
     name: string

@@ -1,4 +1,4 @@
-import { Home, Pizza, UtensilsCrossed } from 'lucide-react'
+import { ClipboardList, Home, Pizza, UtensilsCrossed } from 'lucide-react'
 
 import { AccountMenu } from './account-menu'
 import { NavLink } from './nav-link'
@@ -20,6 +20,11 @@ export function Header() {
           <NavLink to="/orders">
             <UtensilsCrossed className="h-4 w-6" />
             Pedidos
+          </NavLink>
+
+          <NavLink to="/products">
+            <ClipboardList className="h-4 w-6" />
+            Cardápio
           </NavLink>
         </nav>
 

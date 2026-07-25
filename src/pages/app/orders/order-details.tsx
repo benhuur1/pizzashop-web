@@ -3,6 +3,7 @@ import { formatDistanceToNow } from 'date-fns'
 import { ptBR } from 'date-fns/locale'
 
 import { getOrderDetails } from '../../../api/get-order-details'
+import { OrderChannelBadge } from '../../../components/order-channel'
 import { OrderStatus } from '../../../components/order-status'
 import {
   DialogContent,
@@ -51,6 +52,13 @@ export function OrderDetails({ orderId, open }: OrderDetailsProps) {
                 <TableCell className="text-muted-foreground">Status</TableCell>
                 <TableCell className="flex justify-end">
                   <OrderStatus status={order.status} />
+                </TableCell>
+              </TableRow>
+
+              <TableRow>
+                <TableCell className="text-muted-foreground">Canal</TableCell>
+                <TableCell className="flex justify-end">
+                  <OrderChannelBadge channel={order.channel} />
                 </TableCell>
               </TableRow>
 

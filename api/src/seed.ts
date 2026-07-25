@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto'
 
 import { db } from './db.js'
 
-const DEMO_MANAGER_EMAIL = 'admin@pizzashop.com'
+const DEMO_MANAGER_EMAIL = 'admin@finotempero.com'
 
 // Gerador pseudoaleatório com semente fixa para um seed reproduzível
 function mulberry32(seed: number) {
@@ -24,17 +24,33 @@ function randomInt(min: number, max: number) {
   return min + Math.floor(random() * (max - min + 1))
 }
 
+// Cardápio do Fino Tempero Restaurante & Café. O valor por quilo (R$ 29,90)
+// é real; os demais preços são estimativas editáveis na página Cardápio.
 const PRODUCTS = [
-  { name: 'Pizza Marguerita', price: 4490 },
-  { name: 'Pizza Pepperoni', price: 5490 },
-  { name: 'Pizza Mussarela', price: 3990 },
-  { name: 'Pizza 4 Queijos', price: 5990 },
-  { name: 'Pizza Calabresa', price: 4790 },
-  { name: 'Pizza Portuguesa', price: 5290 },
-  { name: 'Pizza Frango c/ Catupiry', price: 5690 },
-  { name: 'Pizza Napolitana', price: 4990 },
-  { name: 'Refrigerante 2L', price: 1290 },
-  { name: 'Pizza Doce de Chocolate', price: 4290 },
+  { name: 'Prato Feito do Dia', price: 1990 },
+  { name: 'Comida por Quilo (kg)', price: 2990 },
+  { name: 'Marmita P', price: 1790 },
+  { name: 'Marmita M', price: 2090 },
+  { name: 'Marmita G', price: 2390 },
+  { name: 'Suco Natural 300ml', price: 890 },
+  { name: 'Suco Natural 500ml', price: 1090 },
+  { name: 'Refrigerante Lata 350ml', price: 600 },
+  { name: 'Refrigerante 600ml', price: 800 },
+  { name: 'Refrigerante 2L', price: 1200 },
+  { name: 'Café Espresso', price: 500 },
+]
+
+const CHANNELS = [
+  'ifood',
+  'ifood',
+  'ifood',
+  'whatsapp',
+  'whatsapp',
+  'whatsapp',
+  'balcao',
+  'balcao',
+  '99food',
+  '99food',
 ]
 
 const CUSTOMERS = [
@@ -67,15 +83,21 @@ export function seedIfEmpty() {
   const managerId = randomUUID()
   db.prepare(
     'INSERT INTO users (id, name, email, phone, role) VALUES (?, ?, ?, ?, ?)',
-  ).run(managerId, 'Gerente Demo', DEMO_MANAGER_EMAIL, '(11) 99999-0000', 'manager')
+  ).run(
+    managerId,
+    'Gerente Fino Tempero',
+    DEMO_MANAGER_EMAIL,
+    '(15) 99999-0000',
+    'manager',
+  )
 
   const restaurantId = randomUUID()
   db.prepare(
     'INSERT INTO restaurants (id, name, description, manager_id) VALUES (?, ?, ?, ?)',
   ).run(
     restaurantId,
-    'Pizza Shop',
-    'A melhor pizzaria do bairro! Pedidos até 23h.',
+    'Fino Tempero Restaurante & Café',
+    'Prato feito, comida por quilo (R$ 29,90/kg), marmitas P, M e G, sucos e café. Peça pelo WhatsApp, iFood ou 99Food.',
     managerId,
   )
 
@@ -97,7 +119,7 @@ export function seedIfEmpty() {
   })
 
   const insertOrder = db.prepare(
-    'INSERT INTO orders (id, restaurant_id, customer_id, status, total_in_cents, created_at) VALUES (?, ?, ?, ?, ?, ?)',
+    'INSERT INTO orders (id, restaurant_id, customer_id, status, channel, total_in_cents, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)',
   )
   const insertItem = db.prepare(
     'INSERT INTO order_items (id, order_id, product_id, price_in_cents, quantity) VALUES (?, ?, ?, ?, ?)',
@@ -152,6 +174,7 @@ export function seedIfEmpty() {
         restaurantId,
         pick(customerIds),
         status,
+        pick(CHANNELS),
         total,
         createdAt.toISOString(),
       )
@@ -171,7 +194,7 @@ export function seedIfEmpty() {
   }
 
   console.log(
-    `[seed] Pronto! ${ordersCreated} pedidos criados para o restaurante "Pizza Shop".`,
+    `[seed] Pronto! ${ordersCreated} pedidos criados para o restaurante "Fino Tempero Restaurante & Café".`,
   )
   console.log(`[seed] Faça login com o e-mail: ${DEMO_MANAGER_EMAIL}`)
 }

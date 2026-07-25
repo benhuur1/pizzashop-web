@@ -236,12 +236,15 @@ const ORDER_STATUSES = [
   'delivered',
 ] as const
 
+const ORDER_CHANNELS = ['balcao', 'whatsapp', 'ifood', '99food'] as const
+
 app.get('/orders', requireAuth, (req, res) => {
   const querySchema = z.object({
     pageIndex: z.coerce.number().int().min(0).default(0),
     orderId: z.string().optional(),
     customerName: z.string().optional(),
     status: z.enum(ORDER_STATUSES).optional(),
+    channel: z.enum(ORDER_CHANNELS).optional(),
   })
 
   const query = querySchema.safeParse(req.query)
@@ -250,7 +253,7 @@ app.get('/orders', requireAuth, (req, res) => {
     return res.status(400).json({ message: 'Invalid query.' })
   }
 
-  const { pageIndex, orderId, customerName, status } = query.data
+  const { pageIndex, orderId, customerName, status, channel } = query.data
   const perPage = 10
 
   const conditions = ['o.restaurant_id = ?']
@@ -271,6 +274,11 @@ app.get('/orders', requireAuth, (req, res) => {
     params.push(status)
   }
 
+  if (channel) {
+    conditions.push('o.channel = ?')
+    params.push(channel)
+  }
+
   const where = conditions.join(' AND ')
 
   const { totalCount } = db
@@ -283,7 +291,7 @@ app.get('/orders', requireAuth, (req, res) => {
 
   const orders = db
     .prepare(
-      `SELECT o.id AS orderId, o.created_at AS createdAt, o.status,
+      `SELECT o.id AS orderId, o.created_at AS createdAt, o.status, o.channel,
               u.name AS customerName, o.total_in_cents AS total
        FROM orders o JOIN users u ON u.id = o.customer_id
        WHERE ${where}
@@ -309,7 +317,7 @@ app.get('/orders', requireAuth, (req, res) => {
 app.get('/orders/:orderId', requireAuth, (req, res) => {
   const order = db
     .prepare(
-      `SELECT o.id, o.created_at AS createdAt, o.status,
+      `SELECT o.id, o.created_at AS createdAt, o.status, o.channel,
               o.total_in_cents AS totalInCents,
               u.name AS customerName, u.email AS customerEmail,
               u.phone AS customerPhone
@@ -321,6 +329,7 @@ app.get('/orders/:orderId', requireAuth, (req, res) => {
         id: string
         createdAt: string
         status: string
+        channel: string
         totalInCents: number
         customerName: string
         customerEmail: string
@@ -350,6 +359,7 @@ app.get('/orders/:orderId', requireAuth, (req, res) => {
     id: order.id,
     createdAt: order.createdAt,
     status: order.status,
+    channel: order.channel,
     totalInCents: order.totalInCents,
     customer: {
       name: order.customerName,
@@ -400,6 +410,171 @@ for (const [action, transition] of Object.entries(STATUS_TRANSITIONS)) {
     return res.status(204).send()
   })
 }
+
+// --- Products (cardápio) ----------------------------------------------------
+
+app.get('/products', requireAuth, (req, res) => {
+  const products = db
+    .prepare(
+      `SELECT id, name, description, price_in_cents AS priceInCents
+       FROM products
+       WHERE restaurant_id = ? AND active = 1
+       ORDER BY name`,
+    )
+    .all(req.session!.restaurantId)
+
+  return res.json(products)
+})
+
+const productBodySchema = z.object({
+  name: z.string().min(1),
+  description: z.string().nullable().optional(),
+  priceInCents: z.number().int().min(0),
+})
+
+app.post('/products', requireAuth, (req, res) => {
+  const body = productBodySchema.safeParse(req.body)
+
+  if (!body.success) {
+    return res.status(400).json({ message: 'Invalid payload.' })
+  }
+
+  const id = randomUUID()
+
+  db.prepare(
+    'INSERT INTO products (id, restaurant_id, name, description, price_in_cents) VALUES (?, ?, ?, ?, ?)',
+  ).run(
+    id,
+    req.session!.restaurantId,
+    body.data.name,
+    body.data.description ?? null,
+    body.data.priceInCents,
+  )
+
+  return res.status(201).json({ id })
+})
+
+app.put('/products/:productId', requireAuth, (req, res) => {
+  const body = productBodySchema.safeParse(req.body)
+
+  if (!body.success) {
+    return res.status(400).json({ message: 'Invalid payload.' })
+  }
+
+  const result = db
+    .prepare(
+      `UPDATE products SET name = ?, description = ?, price_in_cents = ?
+       WHERE id = ? AND restaurant_id = ? AND active = 1`,
+    )
+    .run(
+      body.data.name,
+      body.data.description ?? null,
+      body.data.priceInCents,
+      req.params.productId,
+      req.session!.restaurantId,
+    )
+
+  if (result.changes === 0) {
+    return res.status(404).json({ message: 'Product not found.' })
+  }
+
+  return res.status(204).send()
+})
+
+app.delete('/products/:productId', requireAuth, (req, res) => {
+  // Soft delete: pedidos antigos continuam referenciando o produto
+  const result = db
+    .prepare(
+      'UPDATE products SET active = 0 WHERE id = ? AND restaurant_id = ? AND active = 1',
+    )
+    .run(req.params.productId, req.session!.restaurantId)
+
+  if (result.changes === 0) {
+    return res.status(404).json({ message: 'Product not found.' })
+  }
+
+  return res.status(204).send()
+})
+
+// --- Criação manual de pedido (balcão / WhatsApp) ---------------------------
+
+app.post('/orders', requireAuth, (req, res) => {
+  const bodySchema = z.object({
+    customerName: z.string().min(1),
+    channel: z.enum(ORDER_CHANNELS).default('balcao'),
+    items: z
+      .array(
+        z.object({
+          productId: z.string().min(1),
+          quantity: z.number().int().min(1).max(99),
+        }),
+      )
+      .min(1),
+  })
+
+  const body = bodySchema.safeParse(req.body)
+
+  if (!body.success) {
+    return res.status(400).json({ message: 'Invalid payload.' })
+  }
+
+  const { customerName, channel, items } = body.data
+  const restaurantId = req.session!.restaurantId
+
+  const products = items.map((item) => {
+    const product = db
+      .prepare(
+        `SELECT id, price_in_cents AS priceInCents FROM products
+         WHERE id = ? AND restaurant_id = ? AND active = 1`,
+      )
+      .get(item.productId, restaurantId) as
+      | { id: string; priceInCents: number }
+      | undefined
+
+    return { product, quantity: item.quantity }
+  })
+
+  if (products.some((item) => !item.product)) {
+    return res.status(400).json({ message: 'Unknown product in order.' })
+  }
+
+  // Reusa o cliente pelo nome ou cria um novo registro de cliente
+  let customer = db
+    .prepare("SELECT id FROM users WHERE name = ? AND role = 'customer'")
+    .get(customerName) as { id: string } | undefined
+
+  if (!customer) {
+    const customerId = randomUUID()
+    db.prepare(
+      'INSERT INTO users (id, name, email, role) VALUES (?, ?, ?, ?)',
+    ).run(customerId, customerName, `${customerId}@cliente.local`, 'customer')
+    customer = { id: customerId }
+  }
+
+  const orderId = randomUUID()
+  const totalInCents = products.reduce(
+    (total, item) => total + item.product!.priceInCents * item.quantity,
+    0,
+  )
+
+  db.prepare(
+    'INSERT INTO orders (id, restaurant_id, customer_id, status, channel, total_in_cents) VALUES (?, ?, ?, ?, ?, ?)',
+  ).run(orderId, restaurantId, customer.id, 'pending', channel, totalInCents)
+
+  for (const item of products) {
+    db.prepare(
+      'INSERT INTO order_items (id, order_id, product_id, price_in_cents, quantity) VALUES (?, ?, ?, ?, ?)',
+    ).run(
+      randomUUID(),
+      orderId,
+      item.product!.id,
+      item.product!.priceInCents,
+      item.quantity,
+    )
+  }
+
+  return res.status(201).json({ orderId })
+})
 
 // --- Metrics ----------------------------------------------------------------
 

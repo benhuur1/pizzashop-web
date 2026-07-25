@@ -11,7 +11,10 @@ O repositório contém a aplicação completa:
 
 - Cadastro de estabelecimento e login sem senha (magic link)
 - Dashboard com métricas reais: receita do mês, pedidos do mês/dia, cancelamentos, receita diária dos últimos 7 dias e produtos mais populares
-- Listagem de pedidos com filtros (ID, cliente, status) e paginação sincronizadas com a URL
+- Listagem de pedidos com filtros (ID, cliente, status, canal) e paginação sincronizadas com a URL
+- **Registro manual de pedidos** — para pedidos recebidos pelo balcão, WhatsApp, iFood ou 99Food, com múltiplos itens e total calculado
+- **Canal do pedido** (Balcão / WhatsApp / iFood / 99Food) visível na listagem e nos detalhes
+- **Gestão de cardápio**: criar, editar e remover produtos
 - Fluxo operacional completo: **pendente → aprovar → em entrega → entregue**, com cancelamento enquanto pendente/em preparo
 - Edição do perfil da loja com atualização otimista
 - Tema claro/escuro
@@ -28,7 +31,7 @@ npm install
 npm run dev
 ```
 
-A API sobe em `http://localhost:3333`. Na primeira execução ela cria o banco SQLite em `api/data/` e o popula com um restaurante de demonstração e ~300 pedidos.
+A API sobe em `http://localhost:3333`. Na primeira execução ela cria o banco SQLite em `api/data/` e o popula com um restaurante de demonstração (**Fino Tempero Restaurante & Café** — prato feito, comida por quilo, marmitas P/M/G, sucos e refrigerantes) e ~300 pedidos distribuídos entre balcão, WhatsApp, iFood e 99Food.
 
 **2. Frontend** (terminal 2):
 
@@ -44,7 +47,7 @@ A aplicação sobe em `http://localhost:5173`. Nenhum `.env` é necessário para
 Acesse `http://localhost:5173/sign-in` e entre com:
 
 ```
-admin@pizzashop.com
+admin@finotempero.com
 ```
 
 Como não há provedor de e-mail configurado, o magic link aparece no toast (botão **Entrar**) e também no console da API. Você também pode cadastrar seu próprio estabelecimento em `/sign-up`.

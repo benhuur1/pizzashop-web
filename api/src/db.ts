@@ -47,7 +47,8 @@ db.exec(`
     restaurant_id TEXT NOT NULL REFERENCES restaurants(id),
     name TEXT NOT NULL,
     description TEXT,
-    price_in_cents INTEGER NOT NULL
+    price_in_cents INTEGER NOT NULL,
+    active INTEGER NOT NULL DEFAULT 1
   );
 
   CREATE TABLE IF NOT EXISTS orders (
@@ -55,6 +56,7 @@ db.exec(`
     restaurant_id TEXT NOT NULL REFERENCES restaurants(id),
     customer_id TEXT NOT NULL REFERENCES users(id),
     status TEXT NOT NULL DEFAULT 'pending',
+    channel TEXT NOT NULL DEFAULT 'balcao',
     total_in_cents INTEGER NOT NULL,
     created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
   );
@@ -72,3 +74,17 @@ db.exec(`
   CREATE INDEX IF NOT EXISTS idx_order_items_order
     ON order_items (order_id);
 `)
+
+// Migrações leves para bancos criados antes destas colunas existirem
+function ensureColumn(table: string, column: string, definition: string) {
+  const columns = db.prepare(`PRAGMA table_info(${table})`).all() as {
+    name: string
+  }[]
+
+  if (!columns.some((existing) => existing.name === column)) {
+    db.exec(`ALTER TABLE ${table} ADD COLUMN ${column} ${definition}`)
+  }
+}
+
+ensureColumn('products', 'active', 'INTEGER NOT NULL DEFAULT 1')
+ensureColumn('orders', 'channel', "TEXT NOT NULL DEFAULT 'balcao'")
