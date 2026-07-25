@@ -82,7 +82,7 @@ export function OrderDetails({ orderId, open }: OrderDetailsProps) {
                   Realizado há
                 </TableCell>
                 <TableCell className="flex justify-end">
-                  {formatDistanceToNow(order.createdAt, {
+                  {formatDistanceToNow(new Date(order.createdAt), {
                     locale: ptBR,
                     addSuffix: true,
                   })}
@@ -103,7 +103,7 @@ export function OrderDetails({ orderId, open }: OrderDetailsProps) {
             <TableBody>
               {order.orderItems.map((item) => {
                 return (
-                  <TableRow key={order.id}>
+                  <TableRow key={item.id}>
                     <TableCell>{item.product.name}</TableCell>
                     <TableCell className="text-right">
                       {item.quantity}

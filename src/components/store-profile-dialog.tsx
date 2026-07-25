@@ -38,8 +38,6 @@ export function StoreProfileDialog() {
     staleTime: Infinity,
   })
 
-  console.log(managedRestaurant)
-
   const {
     register,
     handleSubmit,

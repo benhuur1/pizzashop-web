@@ -35,12 +35,24 @@ export function SignIn() {
 
   async function handleSignIn(data: SignInForm) {
     try {
-      await authenticate({ email: data.email })
+      const { authLinkUrl } = await authenticate({ email: data.email })
 
-      toast.success(
-        `Enviamos um link de autenticação para seu email: ${data.email}`,
-        { action: { label: 'Reenviar', onClick: () => handleSignIn(data) } },
-      )
+      if (authLinkUrl) {
+        toast.success('Login autorizado! Clique para entrar no painel.', {
+          action: {
+            label: 'Entrar',
+            onClick: () => {
+              window.location.href = authLinkUrl
+            },
+          },
+          duration: 15000,
+        })
+      } else {
+        toast.success(
+          `Enviamos um link de autenticação para seu email: ${data.email}`,
+          { action: { label: 'Reenviar', onClick: () => handleSignIn(data) } },
+        )
+      }
     } catch {
       toast.error(`Credenciais inválidas`)
     }

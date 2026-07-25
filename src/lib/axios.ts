@@ -1,4 +1,4 @@
-import axios from 'axios'
+import axios, { isAxiosError } from 'axios'
 
 import { env } from '../env'
 
@@ -14,3 +14,22 @@ if (env.VITE_ENABLE_API_DELAY) {
     return config
   })
 }
+
+api.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    if (
+      isAxiosError(error) &&
+      error.response?.status === 401 &&
+      error.config?.url !== '/authenticate'
+    ) {
+      const { pathname } = window.location
+
+      if (!pathname.startsWith('/sign-in') && !pathname.startsWith('/sign-up')) {
+        window.location.href = '/sign-in'
+      }
+    }
+
+    return Promise.reject(error)
+  },
+)

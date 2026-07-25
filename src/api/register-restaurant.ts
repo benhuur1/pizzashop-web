@@ -1,17 +1,17 @@
 import { api } from '../lib/axios'
 
-export interface ResgisterRestaurantBody {
+export interface RegisterRestaurantBody {
   restaurantName: string
   managerName: string
   email: string
   phone: string
 }
 
-export async function resgisterRestaurant({
+export async function registerRestaurant({
   restaurantName,
   managerName,
   email,
   phone,
-}: ResgisterRestaurantBody) {
+}: RegisterRestaurantBody) {
   await api.post('/restaurants', { restaurantName, managerName, email, phone })
 }

@@ -49,7 +49,7 @@ export function Pagination({
             disabled={pageIndex === 0}
           >
             <ChevronLeft className="h-4 w-4" />
-            <span className="sr-only">Primeira anterior</span>
+            <span className="sr-only">Página anterior</span>
           </Button>
 
           <Button

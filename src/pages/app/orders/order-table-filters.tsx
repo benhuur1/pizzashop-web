@@ -65,7 +65,7 @@ export function OrderTableFilters() {
     })
   }
 
-  function hndleClearFilters() {
+  function handleClearFilters() {
     setSearchParams((state) => {
       state.delete('orderId')
       state.delete('customerName')
@@ -132,7 +132,7 @@ export function OrderTableFilters() {
       </Button>
 
       <Button
-        onClick={hndleClearFilters}
+        onClick={handleClearFilters}
         type="button"
         variant="outline"
         size="xs"

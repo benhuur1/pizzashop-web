@@ -5,7 +5,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
 import { z } from 'zod'
 
-import { resgisterRestaurant } from '../../api/resgister-restaurant'
+import { registerRestaurant } from '../../api/register-restaurant'
 import { Button } from '../../components/ui/button'
 import { Input } from '../../components/ui/input'
 import { Label } from '../../components/ui/label'
@@ -27,13 +27,13 @@ export function SignUp() {
     formState: { isSubmitting },
   } = useForm<SignUpForm>()
 
-  const { mutateAsync: resgisterRestaurantFn } = useMutation({
-    mutationFn: resgisterRestaurant,
+  const { mutateAsync: registerRestaurantFn } = useMutation({
+    mutationFn: registerRestaurant,
   })
 
   async function handleSignUp(data: SignUpForm) {
     try {
-      await resgisterRestaurantFn({
+      await registerRestaurantFn({
         restaurantName: data.restaurantName,
         managerName: data.managerName,
         email: data.email,
