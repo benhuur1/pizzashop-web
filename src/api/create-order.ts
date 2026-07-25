@@ -1,6 +1,5 @@
-import { api } from '../lib/axios'
-
 import type { OrderChannel } from '../components/order-channel'
+import { api } from '../lib/axios'
 
 export interface CreateOrderBody {
   customerName: string

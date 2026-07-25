@@ -7,9 +7,6 @@ export interface UpdateProductBody {
   priceInCents: number
 }
 
-export async function updateProduct({
-  productId,
-  ...body
-}: UpdateProductBody) {
+export async function updateProduct({ productId, ...body }: UpdateProductBody) {
   await api.put(`/products/${productId}`, body)
 }

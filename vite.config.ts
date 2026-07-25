@@ -15,6 +15,8 @@ export default defineConfig({
     // Dentro do Docker o watch por eventos não enxerga mudanças no bind mount,
     // então o container liga o polling via VITE_USE_POLLING=true.
     watch:
-      process.env.VITE_USE_POLLING === 'true' ? { usePolling: true } : undefined,
+      process.env.VITE_USE_POLLING === 'true'
+        ? { usePolling: true }
+        : undefined,
   },
 })

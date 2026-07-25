@@ -100,9 +100,11 @@ app.post('/authenticate', (req, res) => {
 
   const code = randomUUID()
 
-  db.prepare(
-    'INSERT INTO auth_links (id, code, user_id) VALUES (?, ?, ?)',
-  ).run(randomUUID(), code, user.id)
+  db.prepare('INSERT INTO auth_links (id, code, user_id) VALUES (?, ?, ?)').run(
+    randomUUID(),
+    code,
+    user.id,
+  )
 
   const authLinkUrl = new URL('/auth-links/authenticate', API_URL)
   authLinkUrl.searchParams.set('code', code)
@@ -149,7 +151,9 @@ app.get('/auth-links/authenticate', (req, res) => {
     .get(authLink.user_id) as { id: string } | undefined
 
   if (!restaurant) {
-    return res.status(401).json({ message: 'User does not manage a restaurant.' })
+    return res
+      .status(401)
+      .json({ message: 'User does not manage a restaurant.' })
   }
 
   db.prepare('DELETE FROM auth_links WHERE id = ?').run(authLink.id)
@@ -221,7 +225,12 @@ app.put('/profile', requireAuth, (req, res) => {
 
   db.prepare(
     'UPDATE restaurants SET name = ?, description = ?, updated_at = ? WHERE id = ?',
-  ).run(body.data.name, body.data.description, nowIso(), req.session!.restaurantId)
+  ).run(
+    body.data.name,
+    body.data.description,
+    nowIso(),
+    req.session!.restaurantId,
+  )
 
   return res.status(204).send()
 })

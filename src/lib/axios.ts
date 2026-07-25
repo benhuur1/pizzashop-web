@@ -25,7 +25,10 @@ api.interceptors.response.use(
     ) {
       const { pathname } = window.location
 
-      if (!pathname.startsWith('/sign-in') && !pathname.startsWith('/sign-up')) {
+      if (
+        !pathname.startsWith('/sign-in') &&
+        !pathname.startsWith('/sign-up')
+      ) {
         window.location.href = '/sign-in'
       }
     }

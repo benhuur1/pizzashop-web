@@ -22,7 +22,9 @@ function base64UrlDecode(value: string) {
 }
 
 function signatureFor(encodedPayload: string) {
-  return createHmac('sha256', AUTH_SECRET).update(encodedPayload).digest('base64url')
+  return createHmac('sha256', AUTH_SECRET)
+    .update(encodedPayload)
+    .digest('base64url')
 }
 
 export function createSessionToken(payload: Omit<SessionPayload, 'exp'>) {
@@ -47,12 +49,17 @@ export function verifySessionToken(token: string): SessionPayload | null {
   const received = Buffer.from(signature)
   const expected = Buffer.from(expectedSignature)
 
-  if (received.length !== expected.length || !timingSafeEqual(received, expected)) {
+  if (
+    received.length !== expected.length ||
+    !timingSafeEqual(received, expected)
+  ) {
     return null
   }
 
   try {
-    const payload = JSON.parse(base64UrlDecode(encodedPayload)) as SessionPayload
+    const payload = JSON.parse(
+      base64UrlDecode(encodedPayload),
+    ) as SessionPayload
 
     if (payload.exp < Math.floor(Date.now() / 1000)) {
       return null

@@ -114,7 +114,13 @@ export function seedIfEmpty() {
     const email = `${name.toLowerCase().replace(/[^a-z]/g, '.')}${index}@email.com`
     db.prepare(
       'INSERT INTO users (id, name, email, phone, role) VALUES (?, ?, ?, ?, ?)',
-    ).run(id, name, email, `(11) 98888-${String(1000 + index).slice(-4)}`, 'customer')
+    ).run(
+      id,
+      name,
+      email,
+      `(11) 98888-${String(1000 + index).slice(-4)}`,
+      'customer',
+    )
     return id
   })
 
@@ -146,7 +152,13 @@ export function seedIfEmpty() {
       let status: string
 
       if (daysAgo === 0) {
-        status = pick(['pending', 'pending', 'processing', 'delivering', 'delivered'])
+        status = pick([
+          'pending',
+          'pending',
+          'processing',
+          'delivering',
+          'delivered',
+        ])
       } else if (daysAgo <= 1) {
         status = pick(['delivered', 'delivered', 'delivered', 'canceled'])
       } else {
