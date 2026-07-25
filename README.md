@@ -11,7 +11,10 @@ Pensado para estabelecimentos que vendem por **múltiplos canais** (balcão, Wha
 | Pasta | O que é | Stack |
 | --- | --- | --- |
 | `/` (raiz) | Frontend SPA | React 18, TypeScript, Vite, TanStack Query, React Hook Form + Zod, Tailwind + shadcn/ui, Recharts |
-| `api/` | Backend REST | Node.js 22+, Express, SQLite nativo (`node:sqlite` — zero dependências de banco), autenticação por magic link com cookie de sessão |
+| `api/` | Backend REST (opção 1) | Node.js 22+, Express, SQLite nativo (`node:sqlite` — zero dependências de banco) |
+| `api-php/` | Backend REST (opção 2) | PHP 8.1+ puro + MySQL, para **hospedagem compartilhada barata** — mesmo contrato de API ([instruções de deploy](api-php/README.md)) |
+
+Os dois backends implementam a mesma API (autenticação por magic link com cookie de sessão): o frontend funciona com qualquer um deles, bastando apontar o `VITE_API_URL`. Use o Node para desenvolvimento e o PHP se for hospedar em serviço compartilhado (~R$ 10–15/mês).
 
 ## Funcionalidades
 

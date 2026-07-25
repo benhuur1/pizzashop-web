@@ -18,6 +18,10 @@ dist-ssr
 # SQLite database (API)
 api/data/
 
+# PHP API: config local e banco de desenvolvimento
+api-php/config.php
+api-php/data/
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
